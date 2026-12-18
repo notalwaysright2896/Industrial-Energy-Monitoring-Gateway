@@ -1,0 +1,34 @@
+# systemd service for the EcoAdapt exporter on a bridge (Raspberry Pi).
+# Installed by deploy/deploy.sh into /etc/systemd/system/.
+#
+#   sudo systemctl status industrial-energy-gateway     # is it running?
+#   sudo systemctl restart industrial-energy-gateway    # restart (graceful: SIGTERM)
+#   journalctl -u industrial-energy-gateway -f          # follow the logs
+
+[Unit]
+Description=Industrial energy monitoring gateway
+# Start once the network is configured (the sensor and backend are on it).
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/industrial-energy-gateway
+ExecStart=/home/pi/industrial-energy-gateway/venv/bin/python -m ecoadapt_exporter --config /home/pi/industrial-energy-gateway/config.json
+# Restart on crash, like a watchdog. Wait 5 s to avoid a tight restart loop.
+Restart=always
+RestartSec=5
+# Exit codes 2 (bad command line), 3 (invalid config) and 4 (unsupported
+# sensor) mean that a restart cannot fix the problem: stay stopped and
+# visible in `systemctl status` instead of restarting every 5 s forever.
+# An unexpected crash exits with 1 and IS restarted.
+RestartPreventExitStatus=2 3 4
+# systemd sends SIGTERM on stop; the exporter flushes its buffer (max 3 s)
+# before exiting. Kill it only if it takes longer than this.
+TimeoutStopSec=15
+# Logs go to the systemd journal; unbuffered so they appear immediately.
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,33 @@
+{
+  "device_id": "bridge-dev-001",
+  "modbus": {
+    "host": "192.0.2.10",
+    "port": 502,
+    "unit_id": 1,
+    "timeout_s": 3.0,
+    "connector": 1,
+    "channel": 1
+  },
+  "sampling": {
+    "period_s": 5.0
+  },
+  "validation": {
+    "voltage_v": [
+      0.0,
+      440.0
+    ],
+    "frequency_hz": [
+      45.0,
+      65.0
+    ]
+  },
+  "server": {
+    "url": "ws://127.0.0.1:9000",
+    "subprotocol": "industrial.energy.telemetry.v1",
+    "reconnect_min_s": 1.0,
+    "reconnect_max_s": 60.0
+  },
+  "buffer": {
+    "max_messages": 1000
+  }
+}
